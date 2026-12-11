@@ -1,3 +1,70 @@
+const PLAYMODE_WORLD_URL = new URL('/ESSAzLife-World/', location.origin).href;
+function insidePlayModeWorld() {
+    try { return window.parent !== window && window.parent.location.origin === location.origin && window.parent.location.pathname.startsWith('/ESSAzLife-World/'); } catch { return false; }
+}
+function returnToWorld() {
+    if (insidePlayModeWorld()) window.parent.postMessage({type:'playmode-return-world'}, location.origin);
+    else window.location.assign(PLAYMODE_WORLD_URL);
+}
+function showWorldEntrance() {
+    showHeaderButtons(false);
+    document.querySelector('main').innerHTML = `<div style="max-width:560px;margin:24px auto;padding:24px;border:1px solid #179df4;border-radius:16px"><h2>🌎 ESSAzLife World</h2><p>Access PlayMode through ESSAzLife World for the newest releases and your World account.</p><a class="play-action-button primary" href="${PLAYMODE_WORLD_URL}" target="_top">Visit ESSAzLife World</a></div>`;
+}
+const WORLD_ACCOUNT_KEY = "essazlifeWorldAccount";
+const WORLD_LOGIN_KEY = "essazlifeWorldLoggedIn";
+
+function getWorldAccount() {
+    if (localStorage.getItem(WORLD_LOGIN_KEY) !== "true") return null;
+
+    const mode = localStorage.getItem("essazlifeWorldLoginMode");
+
+    // Allow guests entering through ESSAzLife World.
+    if (mode === "guest") {
+        return {
+            username: "GUEST ACCOUNT",
+            nickname: "Guest",
+            isGuest: true
+        };
+    }
+
+    if (mode === "cloud") {
+        // World has already verified this tab's cloud token with /me.
+        // Never substitute an unrelated legacy local account.
+        if (!sessionStorage.getItem("essazlifeWorldCloudToken")) return null;
+
+        try {
+            const account = JSON.parse(
+                sessionStorage.getItem("essazlifeWorldCloudAccount")
+            );
+
+            return account &&
+                typeof account.username === "string" &&
+                account.username.trim() &&
+                typeof account.nickname === "string"
+                ? account : null;
+
+        } catch (error) {
+            return null;
+        }
+    }
+
+    if (mode !== "local" && mode !== null) return null;
+
+    try {
+        const account = JSON.parse(
+            localStorage.getItem(WORLD_ACCOUNT_KEY)
+        );
+
+        return account &&
+            typeof account.username === "string"
+            ? account : null;
+
+    } catch (error) {
+        return null;
+    }
+}
+
+
 /* =========================================================
    ESSAzLife
    FULL SCRIPT.JS
@@ -700,54 +767,148 @@ function setCurrentUserId(
     }
 }
 
+/* =========================================================
+   CONNECT WORLD ACCOUNT TO PLAYMODE
+========================================================= */
+
+function connectWorldAccountToPlayMode() {
+
+    const worldAccount =
+        getWorldAccount();
+
+    if (!worldAccount) {
+        return null;
+    }
+
+    const accounts =
+        getAccounts();
+
+   // Always find the PlayMode account belonging
+// to the currently logged-in World user.
+// Never reuse the previous account's session.
+let playModeAccount = null;
 
 
+    /*
+        If there is no current PlayMode account,
+        look for one with the same username.
+    */
+    if (!playModeAccount) {
 
-function getGuestAccount() {
+        playModeAccount =
+            accounts.find(
+                function(account) {
 
-    const savedProfile = safeJSON(
-        "essazLife_guest_profile",
-        {}
+                    return (
+                        String(
+                            account.username ||
+                            ""
+                        ).toLowerCase() ===
+                        String(
+                            worldAccount.username ||
+                            ""
+                        ).toLowerCase()
+                    );
+                }
+            );
+    }
+
+
+    /*
+        If this World user has never used
+        PlayMode before, create a local
+        PlayMode data profile.
+    */
+    if (!playModeAccount) {
+
+        playModeAccount = {
+
+            id:
+                makeId("user"),
+
+            username:
+                worldAccount.username || "",
+
+            nickname:
+                worldAccount.nickname ||
+                worldAccount.username ||
+                "",
+
+            genderIdentity:
+                "",
+
+            pronouns:
+                "",
+
+            ageGroup:
+                "",
+
+            themeColor:
+                "#4fb5ae",
+
+            createdAt:
+                new Date().toISOString(),
+
+            worldManaged:
+                true
+        };
+
+        accounts.push(
+            playModeAccount
+        );
+    }
+
+
+    /*
+        World owns nickname and username.
+    */
+    playModeAccount.username =
+        worldAccount.username || "";
+
+    playModeAccount.nickname =
+        worldAccount.nickname ||
+        worldAccount.username ||
+        "";
+
+
+    /*
+        World handles authentication.
+    */
+    delete playModeAccount.email;
+    delete playModeAccount.passwordSalt;
+    delete playModeAccount.passwordHash;
+    delete playModeAccount.recoveryBirthMonth;
+    delete playModeAccount.recoveryBirthDay;
+    delete playModeAccount.recoveryMiddleName;
+    delete playModeAccount.recoveryLastName;
+
+    playModeAccount.worldManaged =
+        true;
+
+
+    saveAccounts(
+        accounts
     );
 
-    return {
-        id: "playmode_guest",
-        username: "GUEST ACCOUNT",
-        nickname: savedProfile.nickname ?? "Guest",
-        genderIdentity: savedProfile.genderIdentity ?? "",
-        ageGroup: savedProfile.ageGroup ?? "",
-        themeColor: savedProfile.themeColor ?? "",
-        isGuest: true
-    };
+    setCurrentUserId(
+        playModeAccount.id
+    );
+
+    return playModeAccount;
 }
 
 
-
-
-
 function getCurrentUser() {
-
     const id = getCurrentUserId();
 
     if (!id) {
         return null;
     }
 
-    // Recognize the local guest account.
-    if (id === "playmode_guest") {
-        return getGuestAccount();
-    }
-
-    // Existing registered accounts work as before.
-    return (
-        getAccounts().find(
-            function(account) {
-                return String(account.id) === String(id);
-            }
-        ) || null
-    );
+    return getAccounts().find(function(account) {
+        return String(account.id) === String(id);
+    }) || null;
 }
-
 
 
 /* =========================================================
@@ -1556,31 +1717,39 @@ function showHeaderButtons(
 
 function setupHeaderButtons() {
 
-    const buttons =
-        getHeaderButtons();
+    const worldButton =
+        document.getElementById("world-button");
+
+    const homeButton =
+        document.getElementById("home-button");
+
+    const helpButton =
+        document.getElementById("help-button");
+
+    const profileButton =
+        document.getElementById("profile-button");
 
 
-    if (!buttons) {
+    if (worldButton) {
 
-        return;
-    }
+    worldButton.onclick =
+        function() {
+
+            if (
+                screen.orientation &&
+                typeof screen.orientation.unlock === "function"
+            ) {
+                screen.orientation.unlock();
+            }
+
+            returnToWorld();
+        };
+}
 
 
-    const buttonList =
-        buttons.querySelectorAll(
-            "button"
-        );
+    if (homeButton) {
 
-
-    /*
-        HOME
-    */
-    if (
-        buttonList.length >=
-        1
-    ) {
-
-        buttonList[0].onclick =
+        homeButton.onclick =
             function() {
 
                 renderPlayRoom();
@@ -1588,15 +1757,9 @@ function setupHeaderButtons() {
     }
 
 
-    /*
-        HELP
-    */
-    if (
-        buttonList.length >=
-        2
-    ) {
+    if (helpButton) {
 
-        buttonList[1].onclick =
+        helpButton.onclick =
             function() {
 
                 showHelp();
@@ -1604,97 +1767,14 @@ function setupHeaderButtons() {
     }
 
 
-    /*
-    SWITCH ESSAZLIFE APP
-*/
+    if (profileButton) {
 
-const switchButton =
-    document.getElementById(
-        "switch-button"
-    );
-
-const switchOverlay =
-    document.getElementById(
-        "switch-overlay"
-    );
-
-const closeSwitchButton =
-    document.getElementById(
-        "close-switch-button"
-    );
-
-const switchHandlerButton =
-    document.getElementById(
-        "switch-handler-button"
-    );
-
-const switchChorezButton =
-    document.getElementById(
-        "switch-chorez-button"
-    );
-
-
-if (switchButton) {
-
-    switchButton.onclick =
-        function() {
-
-            switchOverlay.classList.remove(
-                "hidden"
-            );
-        };
-}
-
-
-if (closeSwitchButton) {
-
-    closeSwitchButton.onclick =
-        function() {
-
-            switchOverlay.classList.add(
-                "hidden"
-            );
-        };
-}
-
-
-if (switchHandlerButton) {
-
-    switchHandlerButton.onclick =
-        function() {
-
-            window.location.href =
-                "https://raisingfloofz.github.io/ESSAzLife-Handler-Edition/";
-        };
-}
-
-
-if (switchChorezButton) {
-
-    switchChorezButton.onclick =
-        function() {
-
-            window.location.href =
-                "https://raisingfloofz.github.io/ESSAzLife-Chorez/";
-        };
-}
-
-    /*
-        PROFILE
-    */
-    if (
-        buttonList.length >=
-        4
-    ) {
-
-        buttonList[3].onclick =
+        profileButton.onclick =
             function() {
 
                 renderProfile();
             };
     }
-
-
 }
 
 
@@ -5421,29 +5501,10 @@ async function saveResetPassword(
 }
 
 
-/* =========================================================
-   LOG OUT
-========================================================= */
-
 function logoutUser() {
-
-    pendingWelcomeCredentials =
-        null;
-
-
-    setCurrentUserId(
-        null
-    );
-
-
-    showHeaderButtons(
-        false
-    );
-
-
-    renderAuthHome();
+    // World manages login and logout.
+    returnToWorld();
 }
-
 
 /* =========================================================
    PROFILE
@@ -6799,6 +6860,11 @@ if (current.isGuest) {
 ========================================================= */
 
 function deleteAccount() {
+
+        if (getCurrentUser()?.worldManaged) {
+        alert("Manage your account in ESSAzLife World.");
+        return;
+    }
 
     const user =
         getCurrentUser();
@@ -41722,36 +41788,43 @@ function initializePlaySystems() {
 ========================================================= */
 
 function startESSAzLife() {
+    if (!insidePlayModeWorld()) { showWorldEntrance(); return; }
 
     setupHeaderButtons();
 
-
+    /*
+        Connect the logged-in World account
+        to its PlayMode data profile.
+    */
     const user =
-        getCurrentUser();
+        connectWorldAccountToPlayMode();
 
 
-  if (user) {
+    if (user) {
 
-    showHeaderButtons(
-        true
-    );
+        showHeaderButtons(
+            true
+        );
 
+        initializePlaySystems();
 
-    initializePlaySystems();
+        renderPlayTab();
 
+    } else {
 
-    renderPlayTab();
+        /*
+            PlayMode inside World should only
+            be entered through a logged-in
+            ESSAzLife World account.
+        */
+        showHeaderButtons(
+            false
+        );
 
-} else {
-
-    showHeaderButtons(
-        false
-    );
-
-
-    renderAuthHome();
+        returnToWorld();
+    }
 }
-}
+
 
 
 if (
@@ -41777,15 +41850,15 @@ const playUpdatesButton = document.getElementById("updates-button");
 const playUpdatesOverlay = document.getElementById("updates-overlay");
 const closePlayUpdatesButton = document.getElementById("close-updates");
 
-playUpdatesButton.addEventListener("click", () => {
+playUpdatesButton?.addEventListener("click", () => {
     playUpdatesOverlay.classList.remove("hidden");
 });
 
-closePlayUpdatesButton.addEventListener("click", () => {
+closePlayUpdatesButton?.addEventListener("click", () => {
     playUpdatesOverlay.classList.add("hidden");
 });
 
-playUpdatesOverlay.addEventListener("click", (event) => {
+playUpdatesOverlay?.addEventListener("click", (event) => {
     if (event.target === playUpdatesOverlay) {
         playUpdatesOverlay.classList.add("hidden");
     }

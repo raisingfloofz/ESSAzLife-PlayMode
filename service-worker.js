@@ -1,107 +1,19 @@
-const CACHE_NAME =
-    "essazlife-playmode-v2";
-
-const APP_FILES = [
-    "./",
-    "./index.html",
-    "./style.css",
-    "./script.js",
-    "./manifest.json",
-    "./MooCow.Icon.2.png"
-];
-
-
-/* =========================================
-   INSTALL
-========================================= */
-
-self.addEventListener(
-    "install",
-    function(event) {
-
-        event.waitUntil(
-            caches
-                .open(CACHE_NAME)
-                .then(function(cache) {
-
-                    return cache.addAll(
-                        APP_FILES
-                    );
-                })
-        );
-
-        self.skipWaiting();
-    }
-);
-
-
-/* =========================================
-   ACTIVATE
-========================================= */
-
-self.addEventListener(
-    "activate",
-    function(event) {
-
-        event.waitUntil(
-
-            caches
-                .keys()
-                .then(function(cacheNames) {
-
-                    return Promise.all(
-
-                        cacheNames.map(
-                            function(cacheName) {
-
-                                if (
-                                    cacheName !==
-                                    CACHE_NAME
-                                ) {
-
-                                    return caches.delete(
-                                        cacheName
-                                    );
-                                }
-                            }
-                        )
-                    );
-                })
-        );
-
-        self.clients.claim();
-    }
-);
-
-
-/* =========================================
-   FETCH
-========================================= */
-
-self.addEventListener(
-    "fetch",
-    function(event) {
-
-        if (
-            event.request.method !==
-            "GET"
-        ) {
-            return;
-        }
-
-        event.respondWith(
-
-            caches
-                .match(event.request)
-                .then(
-                    function(cachedResponse) {
-
-                        return (
-                            cachedResponse ||
-                            fetch(event.request)
-                        );
-                    }
-                )
-        );
-    }
-);
+// Network-first; only touch PlayMode-owned caches.
+const CACHE = 'essazlife-playmode-v3';
+self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', e => e.waitUntil((async()=>{
+  for (const k of await caches.keys()) if (k.startsWith('essazlife-playmode-') && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  e.respondWith((async()=>{
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(e.request, {cache:'no-cache'});
+      if (response.ok) { try { await cache.put(e.request,response.clone()); } catch {} }
+      return response;
+    } catch (err) { return (await cache.match(e.request)) || Response.error(); }
+  })());
+});

@@ -1,367 +1,104 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
-    <title>ESSAzLife-PlayMode</title>
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ESSAzLife PlayMode</title>
+
     <!-- Browser Tab Icon -->
-<link rel="icon" href="./MooCow.Icon.2.png?v=3">
+    <link
+        rel="icon"
+        href="./MooCow.Icon.2.png?v=3"
+    >
 
-<!-- Apple Home Screen Icon -->
-<link
-    rel="apple-touch-icon"
-    href="./MooCow.Icon.2.png"
->
-    <link rel="stylesheet" href="style.css">
+    <!-- Apple Home Screen Icon -->
+    <link
+        rel="apple-touch-icon"
+        href="./MooCow.Icon.2.png"
+    >
 
-    
-<style>
-  /* ESSAzLife World announcement banner */
-  #world-announcement-banner {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 12px;
-    background: linear-gradient(90deg, #0879d9, #36a5ff);
-    color: white;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    font-weight: bold;
-    text-align: center;
-    cursor: pointer;
-    line-height: 1.4;
-  }
-
-  #world-announcement-banner span {
-    margin-left: 8px;
-    text-decoration: underline;
-    white-space: nowrap;
-  }
-
-  #world-announcement-banner:hover {
-    background: linear-gradient(90deg, #0869bb, #218de0);
-  }
-
-  #world-announcement-banner:focus-visible {
-    outline: 3px solid #ffdc54;
-    outline-offset: -3px;
-  }
-</style>
-
+    <link
+        rel="stylesheet"
+        href="style.css?v=world-migration-1"
+    >
 </head>
 
 <body>
 
-    
-<!-- ESSAzLife World announcement banner -->
-<div id="world-announcement-banner" role="button" tabindex="0">
-  🌎 CREATE A BACKUP FILE AND RESTORE THROUGH ESSAZLIFE WORLD FOR THE NEWEST RELEASES, OR STAY HERE.
-  <span>ⓘ Why Switch?</span>
-</div>
+    <header>
 
-      <header>
         <div class="app-name">
-            <img class="app-icon" src="MooCow.Icon.2.png" alt="ESSAzLife PlayMode cow icon">
+
+            <img
+                class="app-icon"
+                src="MooCow.Icon.2.png"
+                alt="ESSAzLife PlayMode cow icon"
+            >
+
             ESSAzLife Play Mode
+
         </div>
 
-   <div class="header-buttons">
-    <button title="Home" aria-label="Home">🏠</button>
-    <button title="Help" aria-label="Help">❓</button>
-    <button id="switch-button" title="Switch Apps" aria-label="Switch Apps">🔄</button>
-    <button title="Profile" aria-label="Profile">👤</button>
-    <button id="updates-button" title="Updates" aria-label="Updates">📢</button>
-</div>
+
+        <div class="header-buttons">
+
+            <button
+                id="world-button"
+                type="button"
+                title="Back to ESSAzLife World"
+            >
+                🌎
+            </button>
+
+            <button
+                id="home-button"
+                type="button"
+                title="PlayMode Home"
+            >
+                🏠
+            </button>
+
+            <button
+                id="help-button"
+                type="button"
+                title="Help"
+            >
+                ❓
+            </button>
+
+            <button
+                id="profile-button"
+                type="button"
+                title="Profile"
+            >
+                👤
+            </button>
+
+        </div>
+
     </header>
 
-    <!-- =========================================
-     SWITCH ESSAZLIFE APP POPUP
-========================================= -->
-
-<div
-    id="switch-overlay"
-    class="switch-overlay hidden"
->
-    <div class="switch-popup">
-
-        <h2>Switch ESSAzLife App</h2>
-
-        <p>
-            Where would you like to go?
-        </p>
-
-        <button
-            id="switch-handler-button"
-            type="button"
-        >
-            📝 ESSAzLife Handler Edition
-        </button>
-
-        <button
-            id="switch-chorez-button"
-            type="button"
-        >
-            🐄 ESSAzLife Chorez
-        </button>
-
-        <button
-            id="close-switch-button"
-            type="button"
-        >
-            CANCEL
-        </button>
-
-    </div>
-</div>
-
-   <div id="updates-overlay" class="play-updates-overlay hidden">
-    <div class="play-updates-popup">
-        <div class="play-updates-header">
-            <h2>📢 PlayMode Updates</h2>
-            <button id="close-updates" type="button" aria-label="Close Updates">✕</button>
-        </div>
-
-        <p>News and announcements from ESSAzLife PlayMode!</p>
-
-         
-<div class="play-update-post">
-    <strong>October 30, 2026 @ 2pm EST</strong>
-    <h3>PlayMode Updates & Bug Fixes 🎃</h3>
-
-    <p>
-        <b>🪙 Coin Pickups:</b><br>
-        ESSAs will now automatically help collect
-        MooCow Coins when they are in the Playroom!
-    </p>
-
-    <p>
-        <b>🐾 Sit & Stay Commands:</b><br>
-        Users can now tell their ESSAs to Stay
-        by clicking on an ESSA and selecting
-        the Stay button. Once activated, the
-        ESSA will remain in place until the
-        user selects Wander.
-    </p>
-
-    <p>
-        <b>👤 Guest Mode:</b><br>
-        Developer Raising Floofz has introduced
-        a third login option: <b>Guest Mode!</b>
-        Guest users can still create and restore
-        backup files. We strongly encourage
-        guests to download their backup files
-        to protect their progress.
-    </p>
-
-    <p>
-        <b>🎃 Holiday Voidy Dog Bug Fixes:</b><br>
-        Limited-edition Holiday Voidy Dogs will
-        now appear exclusively on the first Pets
-        page of Voidy's Store, keeping the Custom
-        ESSAs page reserved for custom companions.
-    </p>
-
-    <p>
-        Thanksgiving and Christmas Voidy Dogs
-        have also been tested and confirmed to
-        work with the existing pet care and
-        interaction features. Their scheduled
-        release dates remain unchanged.
-    </p>
-</div>
-
-
-        <div class="play-update-post">
-            <strong>October 9, 2026</strong>
-            <h3>Welcome to PlayMode Updates!</h3>
-            <p>
-                This is where you'll find information about
-                new features, improvements, and announcements.
-                The app went live on Thursday, October 1, 2026 at 4pm
-                After being tested by my testers thoroughly. 
-                Today, October 9, 2026, I have removed the switch tab and
-                changed the navigation tabs to emojis, and removed the email entry requirement
-                for PlayMode users, as well as adding the updates tab. 
-                The next update is scheduled for: Sunday, November 1st, 2026.
-            </p>
-        </div>
-    </div>
-</div>
 
     <main>
-        <h1>Welcome Back!</h1>
 
-        <button class="add-essa-button" onclick="showEssaForm()">
-    + Add an ESSA
-</button>
+        <h1>
+            Welcome Back!
+        </h1>
+
     </main>
 
-    <script src="script.js"></script>
-    <script>
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-            navigator.serviceWorker.register("./service-worker.js");
-        });
-    }
-</script>
 
-
-<!-- ESSAzLife World: Why Switch? popup -->
-<div id="world-switch-overlay" class="world-switch-overlay" hidden>
-  <div class="world-switch-popup" role="dialog"
-       aria-modal="true" aria-labelledby="world-switch-title">
-
-    <h2 id="world-switch-title">🌎 Why Switch to ESSAzLife World?</h2>
-
-    <p>ESSAzLife World is the new home for our apps! 🐮💙</p>
-
-    <p><strong>✨ Automatic Updates</strong><br>
-    Get the newest features and improvements through World!</p>
-
-    <p><strong>🏠 Everything in One Place</strong><br>
-    Access PlayMode, Handler Edition, Chorez, and future apps
-    from one convenient hub!</p>
-
-    <p><strong>👤 One World Account</strong><br>
-    Access your apps through your ESSAzLife World account.</p>
-
-    <p><strong>🎉 Future Releases</strong><br>
-    New features and content will be released through World.
-    The standalone apps will remain available in their current versions.</p>
-
-    <p><strong>📁 Bringing Your Progress?</strong><br>
-    Create a backup file in your standalone app's Profile tab.
-    Then open the matching app inside ESSAzLife World and
-    restore your backup file!</p>
-
-    <p><strong>💙 Prefer to Stay Here?</strong><br>
-    That's perfectly okay! You can keep using this standalone
-    version without switching. The choice is yours!</p>
-
-    <div class="world-switch-actions">
-      <a href="https://raisingfloofz.github.io/ESSAzLife.World/"
-         class="world-switch-visit">
-        🌎 Visit ESSAzLife World
-      </a>
-      <button type="button" id="world-switch-stay">
-        💙 Stay Here
-      </button>
-    </div>
-
-  </div>
-</div>
-
-<style>
-  .world-switch-overlay[hidden] {
-    display: none !important;
-  }
-
-  .world-switch-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: rgba(0, 0, 0, 0.65);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-    box-sizing: border-box;
-  }
-
-  .world-switch-popup {
-    background: #fff;
-    color: #25354a;
-    border-radius: 16px;
-    padding: 22px;
-    width: min(100%, 440px);
-    max-height: 85vh;
-    overflow-y: auto;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-  }
-
-  .world-switch-popup h2 {
-    margin: 0 0 14px;
-    color: #0879d9;
-    font-size: 21px;
-  }
-
-  .world-switch-popup p {
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 0 0 13px;
-  }
-
-  .world-switch-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-  }
-
-  .world-switch-actions a,
-  .world-switch-actions button {
-    flex: 1;
-    padding: 11px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: bold;
-    text-align: center;
-    cursor: pointer;
-    text-decoration: none;
-    box-sizing: border-box;
-  }
-
-  .world-switch-visit {
-    background: #0879d9;
-    color: white;
-  }
-
-  #world-switch-stay {
-    background: #eaf2fa;
-    color: #25354a;
-    border: 1px solid #c7d9eb;
-  }
-</style>
+    <script src="script.js?v=world-migration-1"></script>
 
 <script>
-  (() => {
-    const banner = document.getElementById("world-announcement-banner");
-    const overlay = document.getElementById("world-switch-overlay");
-    const stayButton = document.getElementById("world-switch-stay");
-
-    function openPopup() {
-      overlay.hidden = false;
-      stayButton.focus();
-    }
-
-    function closePopup() {
-      overlay.hidden = true;
-      banner.focus();
-    }
-
-    banner.addEventListener("click", openPopup);
-
-    banner.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openPopup();
-      }
-    });
-
-    stayButton.addEventListener("click", closePopup);
-
-    overlay.addEventListener("click", (event) => {
-      if (event.target === overlay) closePopup();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !overlay.hidden) {
-        closePopup();
-      }
-    });
-  })();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js', {updateViaCache:'none'}).then(r=>r.update()).catch(console.warn);
+}
 </script>
-
 </body>
 </html>
