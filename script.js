@@ -1,8 +1,10 @@
+const insideESSAzOS = () => window.parent!==window && new URLSearchParams(location.search).get('essazos')==='1';
 const PLAYMODE_WORLD_URL = new URL('/ESSAzLife-World/', location.origin).href;
 function insidePlayModeWorld() {
     try { return window.parent !== window && window.parent.location.origin === location.origin && window.parent.location.pathname.startsWith('/ESSAzLife-World/'); } catch { return false; }
 }
 function returnToWorld() {
+    if (insideESSAzOS()) { window.parent.postMessage({type:"essazos-return"}, location.origin); return; }
     if (insidePlayModeWorld()) window.parent.postMessage({type:'playmode-return-world'}, location.origin);
     else window.location.assign(PLAYMODE_WORLD_URL);
 }
@@ -14,6 +16,10 @@ const WORLD_ACCOUNT_KEY = "essazlifeWorldAccount";
 const WORLD_LOGIN_KEY = "essazlifeWorldLoggedIn";
 
 function getWorldAccount() {
+    if (insideESSAzOS()) {
+        const id = new URLSearchParams(location.search).get('profile') || 'guest';
+        return {username:'ESSAzOS-'+id,nickname:'ESSAzOS Player'};
+    }
     if (localStorage.getItem(WORLD_LOGIN_KEY) !== "true") return null;
 
     const mode = localStorage.getItem("essazlifeWorldLoginMode");
@@ -41788,7 +41794,7 @@ function initializePlaySystems() {
 ========================================================= */
 
 function startESSAzLife() {
-    if (!insidePlayModeWorld()) { showWorldEntrance(); return; }
+    if (!insidePlayModeWorld() && !insideESSAzOS()) { showWorldEntrance(); return; }
 
     setupHeaderButtons();
 

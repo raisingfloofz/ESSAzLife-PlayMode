@@ -1,5 +1,5 @@
 // Network-first; only touch PlayMode-owned caches.
-const CACHE = 'essazlife-playmode-v3';
+const CACHE = 'essazlife-playmode-v4-os';
 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', e => e.waitUntil((async()=>{
   for (const k of await caches.keys()) if (k.startsWith('essazlife-playmode-') && k !== CACHE) await caches.delete(k);
